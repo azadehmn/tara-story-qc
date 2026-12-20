@@ -1,0 +1,11 @@
+node_modules/
+dist/
+archive/
+.env
+*.log
+.DS_Store
+apps/web/dist/
+coverage/
+*.sqlite3
+*.sqlite
+.vite/

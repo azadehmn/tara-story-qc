@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>میز کنترل کیفیت استوری تارا</title>
+    <link rel="icon" href="/tara-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" />
+  </head>
+  <body>
+    <header>
+      <div class="shell mast">
+        <div class="brand">
+          <img src="/tara-logo.png" width="37" height="40" alt="" />
+          <span>میز کنترل کیفیت استوری تارا</span>
+        </div>
+        <div class="mast-actions">
+          <span id="clock" class="sub"></span>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="page-head">
+        <div>
+          <h1>مرور و تأیید استوری‌ها</h1>
+          <p class="sub" id="summary">صف مرکز تماس · بدون ورود</p>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="workspace">
+        <nav class="tabs" id="tabs" aria-label="وضعیت پرونده"></nav>
+        <div class="toolbar">
+          <div class="filters">
+            <label>روز <input id="day" type="date" /></label>
+            <input id="search" type="search" placeholder="جستجوی برند یا کپشن" />
+          </div>
+          <div class="actions" id="bulk">
+            <button id="approve" class="primary" disabled>تأیید انتخاب‌ها</button>
+            <button id="reject" class="danger" disabled>رد انتخاب‌ها</button>
+          </div>
+        </div>
+        <p id="shown"></p>
+        <div class="grid" id="grid"></div>
+      </div>
+    </main>
+    <dialog id="dialog"></dialog>
+    <div id="notice"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

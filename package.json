@@ -1,0 +1,20 @@
+{
+  "name": "story-qc-desk",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Tara story QC desk: Bale long-poll, strict rules, call-center panel",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @story-qc/web",
+    "start": "npm run start -w @story-qc/api",
+    "dev": "npm run start -w @story-qc/api",
+    "test": "npm run test -w @story-qc/qc",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
