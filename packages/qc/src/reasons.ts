@@ -8,26 +8,26 @@ export const RULE_CATALOG: ReadonlyArray<{
 }> = [
   {
     code: REASON_CODES.dimensions,
-    title: "ابعاد ۱۰۸۰×۱۹۲۰",
-    message: "عرض ۱۰۸۰ و ارتفاع ۱۹۲۰ پیکسل لازم است.",
+    title: "سایز ۱۰۸۰×۱۹۲۰ عمودی",
+    message: "سایز عکس باید ۱۰۸۰×۱۹۲۰ و عمودی باشد.",
     kind: "deterministic",
   },
   {
     code: REASON_CODES.jpeg,
     title: "فرمت JPEG",
-    message: "فرمت فایل باید JPEG باشد.",
+    message: "فرمت فایل باید jpeg باشد.",
     kind: "deterministic",
   },
   {
     code: REASON_CODES.taraLogo,
     title: "لوگوی تارا",
-    message: "لوگوی تارا باید در تصویر باشد.",
+    message: "یکی از لوگوهای رسمی تارا باید در تصویر باشد.",
     kind: "visual",
   },
   {
     code: REASON_CODES.merchantLogo,
-    title: "لوگوی پذیرنده",
-    message: "لوگوی پذیرنده باید جدا از لوگوی تارا در تصویر باشد.",
+    title: "لوگوی فروشگاه",
+    message: "لوگوی خود فروشگاه حتما باید در تصویر لحاظ شود.",
     kind: "visual",
   },
   {
@@ -40,68 +40,82 @@ export const RULE_CATALOG: ReadonlyArray<{
     code: REASON_CODES.duration,
     title: "مدت نمایش استوری",
     message:
-      "استوری باید تا پایان همان روز کاری و به‌مدت ۲۴ تا ۴۸ ساعت نمایش داده شود. این میز زمان‌بندی بله را تنظیم نمی‌کند.",
+      "عکس ارسالی تا پایان ساعت کاری همان روز و به مدت ۲۴ تا ۴۸ ساعت استوری می‌شود. این میز زمان‌بندی بله را تنظیم نمی‌کند.",
     kind: "policy",
   },
   {
     code: REASON_CODES.monthlyCap,
     title: "سقف ۱۰ استوری در ماه",
-    message: "هر پذیرنده حداکثر ۱۰ استوری در ماه تقویمی می‌تواند ارسال کند.",
+    message: "هر پذیرنده قابلیت ارسال حداکثر ۱۰ استوری را در ماه دارد.",
     kind: "deterministic",
   },
   {
     code: REASON_CODES.onePhoto,
     title: "یک عکس در هر استوری",
-    message: "در هر استوری فقط یک عکس مجاز است.",
+    message: "امکان بارگزاری نهایتا ۱ عکس در هر پارت استوری می‌باشد.",
     kind: "deterministic",
   },
   {
     code: REASON_CODES.partnerLink,
     title: "لینک پذیرندهٔ آنلاین",
-    message: "پذیرندهٔ آنلاین باید لینک سایت یا صفحه را در ارسال درج کند.",
+    message: "پذیرندهٔ آنلاین باید لینک سایت یا صفحهٔ مورد نظر را در کپشن پیام بفرستد.",
+    kind: "deterministic",
+  },
+  {
+    code: REASON_CODES.inPersonCaption,
+    title: "کلمهٔ حضوری در کپشن",
+    message: "پذیرندهٔ حضوری باید در کپشن پیام ذکر کند «حضوری». اگر لینک سایت در کپشن نباشد، استوری حضوری حساب می‌شود.",
+    kind: "deterministic",
+  },
+  {
+    code: REASON_CODES.printedPartnerLink,
+    title: "لینک سایت روی تصویر حضوری",
+    message: "پذیرندهٔ حضوری به هیچ عنوان نباید لینک سایت را در تصویر درج کند.",
     kind: "visual",
   },
   {
     code: REASON_CODES.intakeWindow,
     title: "پنجرهٔ دریافت",
-    message: "ارسال استوری فقط شنبه تا چهارشنبه، ۹ تا ۱۳ به وقت تهران پذیرفته می‌شود.",
+    message: "زمان دریافت استوری‌ها شنبه تا چهارشنبه از ساعت ۹ تا ساعت ۱۳ است.",
     kind: "deterministic",
   },
   {
     code: REASON_CODES.contrast,
     title: "کنتراست لوگوی تارا",
-    message: "روی زمینهٔ تیره لوگوی روشن تارا و روی زمینهٔ روشن لوگوی تیره لازم است.",
+    message: "لوگوی تارا باید از فایل لوگوهای رسمی باشد و با توجه به رنگ بنر روی تصویر مشخص باشد.",
     kind: "visual",
   },
   {
     code: REASON_CODES.baleIgLink,
     title: "بدون لینک بله و اینستاگرام",
-    message: "لینک بله یا اینستاگرام روی استوری مجاز نیست.",
+    message: "لینک بله و اینستاگرام به هیچ عنوان در استوری‌ها قید نشود.",
     kind: "visual",
   },
 ];
 
 export const MESSAGES: Record<ReasonCode, string> = {
-  [REASON_CODES.dimensions]: "عرض ۱۰۸۰ و ارتفاع ۱۹۲۰ پیکسل لازم است.",
-  [REASON_CODES.jpeg]: "فرمت فایل باید JPEG باشد.",
+  [REASON_CODES.dimensions]: "سایز عکس باید ۱۰۸۰×۱۹۲۰ و عمودی باشد.",
+  [REASON_CODES.jpeg]: "فرمت فایل باید jpeg باشد.",
   [REASON_CODES.fileSize]: "حجم عکس انتخاب شده باید کمتر از ۱ مگابایت باشد.",
-  [REASON_CODES.taraLogo]: "لوگوی تارا در تصویر دیده نشد.",
-  [REASON_CODES.merchantLogo]: "لوگوی پذیرنده در تصویر دیده نشد.",
+  [REASON_CODES.taraLogo]: "یکی از لوگوهای رسمی تارا باید در تصویر باشد.",
+  [REASON_CODES.merchantLogo]: "لوگوی خود فروشگاه حتما باید در تصویر لحاظ شود.",
   [REASON_CODES.duration]:
-    "یادآوری سیاست: استوری تا پایان همان روز کاری و ۲۴ تا ۴۸ ساعت نمایش داده شود.",
-  [REASON_CODES.monthlyCap]: "هر پذیرنده حداکثر ۱۰ استوری در ماه تقویمی می‌تواند ارسال کند.",
-  [REASON_CODES.onePhoto]: "در هر استوری فقط یک عکس مجاز است.",
-  [REASON_CODES.partnerLink]: "پذیرندهٔ آنلاین باید لینک سایت یا صفحه را در ارسال درج کند.",
-  [REASON_CODES.intakeWindow]:
-    "ارسال استوری فقط شنبه تا چهارشنبه، ۹ تا ۱۳ به وقت تهران پذیرفته می‌شود.",
+    "یادآوری سیاست: عکس ارسالی تا پایان ساعت کاری همان روز و به مدت ۲۴ تا ۴۸ ساعت استوری می‌شود.",
+  [REASON_CODES.monthlyCap]: "هر پذیرنده قابلیت ارسال حداکثر ۱۰ استوری را در ماه دارد.",
+  [REASON_CODES.onePhoto]: "امکان بارگزاری نهایتا ۱ عکس در هر پارت استوری می‌باشد.",
+  [REASON_CODES.partnerLink]: "پذیرندهٔ آنلاین باید لینک سایت یا صفحهٔ مورد نظر را در کپشن پیام بفرستد.",
+  [REASON_CODES.inPersonCaption]:
+    "پذیرندهٔ حضوری باید در کپشن پیام ذکر کند «حضوری». اگر لینک سایت در کپشن نباشد، استوری حضوری حساب می‌شود.",
+  [REASON_CODES.printedPartnerLink]: "پذیرندهٔ حضوری به هیچ عنوان نباید لینک سایت را در تصویر درج کند.",
+  [REASON_CODES.intakeWindow]: "زمان دریافت استوری‌ها شنبه تا چهارشنبه از ساعت ۹ تا ساعت ۱۳ است.",
   [REASON_CODES.contrast]:
-    "روی زمینهٔ تیره لوگوی روشن تارا و روی زمینهٔ روشن لوگوی تیره لازم است.",
-  [REASON_CODES.baleIgLink]: "لینک بله یا اینستاگرام روی استوری مجاز نیست.",
+    "لوگوی تارا باید از فایل لوگوهای رسمی باشد و با توجه به رنگ بنر روی تصویر مشخص باشد.",
+  [REASON_CODES.baleIgLink]: "لینک بله و اینستاگرام به هیچ عنوان در استوری‌ها قید نشود.",
   [REASON_CODES.uncertain]: "نتیجهٔ بررسی نامطمئن است؛ استوری تأیید نشد.",
 };
 
 export function dimensionsMessage(width: number, height: number): string {
-  return `ابعاد دریافتی ${width} × ${height} است. عرض ۱۰۸۰ و ارتفاع ۱۹۲۰ پیکسل لازم است.`;
+  return `ابعاد دریافتی ${width} × ${height} است. سایز عکس باید ۱۰۸۰×۱۹۲۰ و عمودی باشد.`;
 }
 
 export function catalogByCode(code: ReasonCode) {

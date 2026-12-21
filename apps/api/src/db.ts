@@ -3,7 +3,7 @@ import type { QcFinding, QcVerdict, ReasonCode } from "@story-qc/qc";
 
 export type ReplyStatus = "queued" | "sending" | "sent" | "failed" | "pending";
 export type Decision = "approved" | "rejected";
-export type TabStatus = "queue" | "approved" | "rejected" | "checking";
+export type TabStatus = "checking" | "ai_approved" | "ai_rejected" | "approved" | "rejected";
 
 export interface StoryRow {
   id: string;
@@ -24,6 +24,7 @@ export interface StoryRow {
   primary_reason: string | null;
   primary_code: string | null;
   operator_note: string;
+  operator_decision: Decision | null;
 }
 
 export interface ReplyRow {
@@ -107,6 +108,10 @@ export class DeskDb {
     this.raw.exec("PRAGMA journal_mode = WAL;");
     this.raw.exec("PRAGMA foreign_keys = ON;");
     this.raw.exec(SCHEMA);
+    const storyColumns = rows<Array<{ name: string }>>(this.raw.prepare("PRAGMA table_info(stories)").all());
+    if (!storyColumns.some((column) => column.name === "operator_decision")) {
+      this.raw.exec("ALTER TABLE stories ADD COLUMN operator_decision TEXT");
+    }
     this.raw.exec("UPDATE replies SET status = 'pending' WHERE status = 'sending'");
   }
 
@@ -267,7 +272,7 @@ export class DeskDb {
   }
 
   queueAutomatic(storyId: string, decision: Decision, reason: string): boolean {
-    if (this.hasAnyReply(storyId)) {
+    if (decision !== "rejected" || this.hasAnyReply(storyId)) {
       return false;
     }
     this.raw
@@ -281,24 +286,31 @@ export class DeskDb {
 
   queueOperator(storyId: string, eventId: string, decision: Decision, reason: string, resend: boolean): void {
     this.immediate(() => {
-      const delivered = this.raw
-        .prepare(
-          "SELECT 1 AS ok FROM replies WHERE story_id = ? AND status IN ('sending', 'sent', 'pending') LIMIT 1",
-        )
-        .get(storyId) as { ok: number } | undefined;
-      if (delivered && !resend) {
-        throw new Error("پاسخ ارسال شده است. فقط ارسال مجدد مجاز است.");
+      const story = this.getStory(storyId);
+      if (!story) {
+        throw new Error("پیام اصلی در آرشیو این گروه پیدا نشد.");
       }
-      if (!resend || !delivered) {
-        this.raw.prepare("DELETE FROM replies WHERE story_id = ? AND status = 'queued'").run(storyId);
+      if (story.operator_decision) {
+        throw new Error("این پرونده قبلاً توسط اپراتور تعیین وضعیت شده است.");
       }
+      if (!story.ai_verdict) {
+        throw new Error("بررسی هوش مصنوعی هنوز تمام نشده است.");
+      }
+      const delivered = rows<ReplyRow | undefined>(
+        this.raw
+          .prepare(
+            "SELECT * FROM replies WHERE story_id = ? AND status IN ('queued', 'sending', 'sent', 'pending') ORDER BY created_at DESC, id DESC LIMIT 1",
+          )
+          .get(storyId),
+      );
+      this.raw.prepare("UPDATE stories SET operator_decision = ? WHERE id = ?").run(decision, storyId);
       const id = `${storyId}:${eventId}`;
       const inserted = this.raw
         .prepare(
           `INSERT OR IGNORE INTO replies (id, story_id, event_id, decision, reason, status, resend, created_at)
            VALUES (?, ?, ?, ?, ?, 'queued', ?, ?)`,
         )
-        .run(id, storyId, eventId, decision, reason, resend ? 1 : 0, Date.now());
+        .run(id, storyId, eventId, decision, reason, delivered || resend ? 1 : 0, Date.now());
       if (!inserted.changes) {
         const previous = rows<{ reason: string; decision: string } | undefined>(
           this.raw.prepare("SELECT reason, decision FROM replies WHERE id = ?").get(id),

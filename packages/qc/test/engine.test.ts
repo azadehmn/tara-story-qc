@@ -11,6 +11,7 @@ const PASS_VISUAL: VisualCheckResult = {
   merchantLogo: "pass",
   contrast: "pass",
   printedLinks: "pass",
+  printedMerchantSite: "pass",
 };
 
 /** Saturday 19 Dec 2026 10:00 Asia/Tehran = 06:30 UTC. */
@@ -162,10 +163,73 @@ describe("one photo and fail-closed visual", () => {
           merchantLogo: "pass",
           contrast: "pass",
           printedLinks: "pass",
+          printedMerchantSite: "pass",
         },
       }),
     );
     assert.equal(result.verdict, "reject");
     assert.match(result.primaryReason ?? "", /نامطمئن/);
+  });
+});
+
+describe("printed merchant site link", () => {
+  it("accepts an online partner whose caption has the site link even if the image does not print it", () => {
+    const input = base({
+      visual: { ...PASS_VISUAL, printedMerchantSite: "fail" },
+    });
+    assert.equal(evaluateStory(input).verdict, "approve");
+    assert.equal(codes(input).includes(REASON_CODES.printedPartnerLink), false);
+  });
+
+  it("accepts an in-person partner with no website and no printed link", () => {
+    const input = base({
+      caption: "حضوری · برای پوشاک به‌مدت ۴۸ ساعت استوری شود",
+      link: "",
+      merchantKey: "حضوری",
+      visual: { ...PASS_VISUAL, printedMerchantSite: "fail" },
+    });
+    assert.equal(evaluateStory(input).verdict, "approve");
+  });
+
+  it("rejects an in-person partner that printed a website on the image", () => {
+    const input = base({
+      caption: "حضوری · برای پوشاک به‌مدت ۴۸ ساعت استوری شود",
+      link: "",
+      merchantKey: "حضوری",
+      visual: { ...PASS_VISUAL, printedMerchantSite: "pass" },
+    });
+    const result = evaluateStory(input);
+    assert.equal(result.verdict, "reject");
+    assert.ok(codes(input).includes(REASON_CODES.printedPartnerLink));
+    assert.match(result.primaryReason ?? "", /حضوری/);
+  });
+});
+
+describe("caption marker for online and in-person partners", () => {
+  it("treats a caption without a website as in-person and requires the word حضوری", () => {
+    const input = base({
+      caption: "برای پوشاک به‌مدت ۴۸ ساعت استوری شود",
+      link: "",
+      merchantKey: "حضوری",
+      visual: { ...PASS_VISUAL, printedMerchantSite: "fail" },
+    });
+    const result = evaluateStory(input);
+    assert.equal(result.verdict, "reject");
+    assert.ok(codes(input).includes(REASON_CODES.inPersonCaption));
+  });
+
+  it("does not require a website in the caption for an in-person partner", () => {
+    const input = base({
+      caption: "حضوری",
+      link: "",
+      merchantKey: "حضوری",
+      visual: { ...PASS_VISUAL, printedMerchantSite: "fail" },
+    });
+    assert.equal(evaluateStory(input).verdict, "approve");
+    assert.equal(codes(input).includes(REASON_CODES.partnerLink), false);
+  });
+
+  it("requires a website in the caption only for an online partner", () => {
+    assert.equal(evaluateStory(base()).verdict, "approve");
   });
 });

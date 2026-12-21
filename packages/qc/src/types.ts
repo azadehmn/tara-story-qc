@@ -8,6 +8,8 @@ export const REASON_CODES = {
   monthlyCap: "monthly_cap",
   onePhoto: "one_photo",
   partnerLink: "partner_link",
+  inPersonCaption: "in_person_caption",
+  printedPartnerLink: "printed_partner_link",
   intakeWindow: "intake_window",
   contrast: "contrast",
   baleIgLink: "bale_ig_link",
@@ -33,6 +35,8 @@ export interface VisualCheckResult {
   merchantLogo: VisualVerdict;
   contrast: VisualVerdict;
   printedLinks: VisualVerdict;
+  /** pass = a merchant website is printed on the image; fail = no merchant website is printed. */
+  printedMerchantSite: VisualVerdict;
 }
 
 export interface VisualQcInput {

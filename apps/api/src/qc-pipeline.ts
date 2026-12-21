@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import {
+  createLogoAdapter,
   createStubAdapter,
   evaluateStory,
   replyText,
@@ -11,12 +12,15 @@ import type { Config } from "./config.ts";
 import type { DeskDb, StoryRow } from "./db.ts";
 
 export function createVisualAdapter(config: Config): VisualQcAdapter {
-  if (config.visualAdapter !== "stub") {
-    throw new Error(
-      `Unknown VISUAL_QC_ADAPTER=${config.visualAdapter}. Supported: stub. Set VISUAL_QC_ADAPTER=stub (default) to run without a visual model.`,
-    );
+  if (config.visualAdapter === "stub") {
+    return createStubAdapter(config.stubMode);
   }
-  return createStubAdapter(config.stubMode);
+  if (config.visualAdapter === "logo") {
+    return createLogoAdapter();
+  }
+  throw new Error(
+    `Unknown VISUAL_QC_ADAPTER=${config.visualAdapter}. Supported: logo, stub.`,
+  );
 }
 
 export async function runQc(
@@ -47,9 +51,9 @@ export async function runQc(
     visual,
   });
   db.saveQc(story.id, result.verdict, result.primaryReason, result.primaryCode, result.findings);
-  const decision = result.verdict === "approve" ? "approved" : "rejected";
-  const reason = result.verdict === "approve" ? "" : (result.primaryReason ?? "").slice(0, 500);
-  db.queueAutomatic(story.id, decision, reason);
+  if (result.verdict === "reject") {
+    db.queueAutomatic(story.id, "rejected", result.primaryReason ?? "دلیل رد ثبت نشده است.");
+  }
   return result.verdict;
 }
 

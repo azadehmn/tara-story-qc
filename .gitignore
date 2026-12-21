@@ -5,6 +5,7 @@ archive/
 *.log
 .DS_Store
 apps/web/dist/
+packages/qc/ocr/recognize
 coverage/
 *.sqlite3
 *.sqlite

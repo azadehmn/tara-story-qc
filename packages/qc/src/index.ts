@@ -1,3 +1,4 @@
+export { createLogoAdapter } from "./adapters/logo.ts";
 export { createStubAdapter, parseStubMode, type StubMode } from "./adapters/stub.ts";
 export { runDeterministic } from "./deterministic.ts";
 export { evaluateStory } from "./engine.ts";
@@ -7,7 +8,9 @@ export {
   brandFromLink,
   extractHosts,
   hasBannedBaleOrInstagramUrl,
+  hasInPersonMarker,
   hasUsablePartnerLink,
+  isOnlinePartner,
   looksLikeOnlinePartner,
   merchantWebsiteHost,
 } from "./links.ts";

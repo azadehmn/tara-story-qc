@@ -31,7 +31,7 @@ if (existsSync(config.webRoot)) {
   await app.register(fastifyStatic, {
     root: config.webRoot,
     prefix: "/",
-    wildcard: false,
+    wildcard: true,
   });
   app.setNotFoundHandler(async (request, reply) => {
     if (request.method === "GET" && !request.url.startsWith("/api") && !request.url.startsWith("/archive")) {

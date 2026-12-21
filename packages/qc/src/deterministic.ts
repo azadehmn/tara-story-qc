@@ -1,7 +1,9 @@
 import { inspectImage, MAX_FILE_BYTES, REQUIRED_HEIGHT, REQUIRED_WIDTH } from "./image-meta.ts";
 import {
   hasBannedBaleOrInstagramUrl,
+  hasInPersonMarker,
   hasUsablePartnerLink,
+  isOnlinePartner,
   looksLikeOnlinePartner,
 } from "./links.ts";
 import { dimensionsMessage, MESSAGES } from "./reasons.ts";
@@ -38,7 +40,7 @@ export function runDeterministic(input: StoryQcInput): QcFinding[] {
   if (meta.format === "jpeg") {
     if (meta.width === null || meta.height === null) {
       findings.push(
-        fail(REASON_CODES.dimensions, "ابعاد JPEG خوانا نیست. عرض ۱۰۸۰ و ارتفاع ۱۹۲۰ پیکسل لازم است."),
+        fail(REASON_CODES.dimensions, "ابعاد JPEG خوانا نیست. سایز عکس باید ۱۰۸۰×۱۹۲۰ و عمودی باشد."),
       );
     } else if (meta.width !== REQUIRED_WIDTH || meta.height !== REQUIRED_HEIGHT) {
       findings.push(fail(REASON_CODES.dimensions, dimensionsMessage(meta.width, meta.height)));
@@ -55,6 +57,10 @@ export function runDeterministic(input: StoryQcInput): QcFinding[] {
 
   if (looksLikeOnlinePartner(input.caption, input.link) && !hasUsablePartnerLink(input.link, input.caption)) {
     findings.push(fail(REASON_CODES.partnerLink, MESSAGES.partner_link));
+  }
+
+  if (!isOnlinePartner(input.caption, input.link) && !hasInPersonMarker(input.caption)) {
+    findings.push(fail(REASON_CODES.inPersonCaption, MESSAGES.in_person_caption));
   }
 
   return findings;

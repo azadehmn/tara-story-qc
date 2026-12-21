@@ -15,7 +15,11 @@ function isBlocking(finding: QcFinding): boolean {
 }
 
 export function evaluateStory(input: StoryQcInput): StoryQcResult {
-  const findings = [...runDeterministic(input), ...runVisual(input.visual), DURATION_NOTE];
+  const findings = [
+    ...runDeterministic(input),
+    ...runVisual(input.visual, { caption: input.caption, link: input.link }),
+    DURATION_NOTE,
+  ];
   const blocking = findings.filter(isBlocking);
   if (blocking.length === 0) {
     return { verdict: "approve", findings, primaryReason: null, primaryCode: null };

@@ -78,7 +78,7 @@ export function loadConfig(cwd = process.cwd()): Config {
     dbPath: path.join(dataDir, "desk.sqlite3"),
     host: process.env["HOST"] ?? "0.0.0.0",
     port: Number(process.env["PORT"] ?? 8765),
-    visualAdapter: process.env["VISUAL_QC_ADAPTER"] ?? "stub",
+    visualAdapter: process.env["VISUAL_QC_ADAPTER"] ?? "logo",
     stubMode: parseStubMode(process.env["VISUAL_QC_STUB_MODE"]),
     demo: truthy(process.env["DEMO"]) || !token,
     webRoot,

@@ -87,6 +87,7 @@ export async function seedDemo(db: DeskDb, config: Config, adapter: VisualQcAdap
       primary_reason: null,
       primary_code: null,
       operator_note: "",
+      operator_decision: null,
     };
     if (db.insertStory(story)) {
       await runQc(db, adapter, story, bytes);

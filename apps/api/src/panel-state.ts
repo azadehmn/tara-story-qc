@@ -1,5 +1,5 @@
 import { RULE_CATALOG, tehranParts } from "@story-qc/qc";
-import type { DeskDb, ReplyRow, StoryRow, TabStatus } from "./db.ts";
+import type { DeskDb, Decision, ReplyRow, StoryRow, TabStatus } from "./db.ts";
 import { replyLabel } from "./replies.ts";
 
 export interface PanelStory {
@@ -15,6 +15,7 @@ export interface PanelStory {
   primaryReason: string | null;
   aiVerdict: string | null;
   operatorNote: string;
+  operatorDecision: Decision | null;
   replyStatus: string | null;
   replyLabel: string;
   canOverride: boolean;
@@ -22,9 +23,9 @@ export interface PanelStory {
   currentDecision: "approved" | "rejected" | null;
 }
 
-function currentDecision(reply: ReplyRow | undefined, story: StoryRow): "approved" | "rejected" | null {
-  if (reply) {
-    return reply.decision;
+function currentDecision(story: StoryRow): "approved" | "rejected" | null {
+  if (story.operator_decision === "approved" || story.operator_decision === "rejected") {
+    return story.operator_decision;
   }
   if (story.ai_verdict === "approve") {
     return "approved";
@@ -35,25 +36,22 @@ function currentDecision(reply: ReplyRow | undefined, story: StoryRow): "approve
   return null;
 }
 
-function tabStatus(reply: ReplyRow | undefined, story: StoryRow): TabStatus {
+function tabStatus(story: StoryRow): TabStatus {
   if (!story.ai_verdict) {
     return "checking";
   }
-  const sent = reply && (reply.status === "sent" || reply.status === "pending");
-  if (!sent) {
-    return "queue";
+  if (story.operator_decision === "approved") {
+    return "approved";
   }
-  return reply!.decision === "approved" ? "approved" : "rejected";
+  if (story.operator_decision === "rejected") {
+    return "rejected";
+  }
+  return story.ai_verdict === "approve" ? "ai_approved" : "ai_rejected";
 }
 
 export function toPanelStory(db: DeskDb, story: StoryRow): PanelStory {
-  const reply = db.latestActiveReply(story.id);
-  const decision = currentDecision(reply, story);
-  const status = tabStatus(reply, story);
-  const canOverride = Boolean(!reply || reply.status === "queued" || reply.status === "failed");
-  const canResend = Boolean(
-    reply && (reply.status === "sent" || reply.status === "failed" || reply.status === "pending"),
-  );
+  const reply: ReplyRow | undefined = db.latestActiveReply(story.id);
+  const status = tabStatus(story);
   return {
     id: story.id,
     brand: story.brand,
@@ -62,16 +60,19 @@ export function toPanelStory(db: DeskDb, story: StoryRow): PanelStory {
     day: story.day,
     submittedAt: story.submitted_at,
     imageUrl: `/archive/${story.image_name}`,
-    status: status === "checking" ? "queue" : status,
+    status,
     qc: db.findings(story.id),
     primaryReason: story.primary_reason,
     aiVerdict: story.ai_verdict,
     operatorNote: story.operator_note,
+    operatorDecision: story.operator_decision === "approved" || story.operator_decision === "rejected"
+      ? story.operator_decision
+      : null,
     replyStatus: reply?.status ?? null,
     replyLabel: replyLabel(reply?.status),
-    canOverride,
-    canResend,
-    currentDecision: decision,
+    canOverride: Boolean(story.ai_verdict) && !story.operator_decision,
+    canResend: false,
+    currentDecision: currentDecision(story),
   };
 }
 

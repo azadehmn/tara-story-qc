@@ -19,7 +19,11 @@ export function extractHosts(text: string): string[] {
 }
 
 export function hasBannedBaleOrInstagramUrl(text: string): boolean {
-  return extractHosts(text).some((host) => BANNED_HOST.test(host));
+  if (extractHosts(text).some((host) => BANNED_HOST.test(host))) {
+    return true;
+  }
+  const compact = text.replace(/\s+/g, "");
+  return compact !== text && extractHosts(compact).some((host) => BANNED_HOST.test(host));
 }
 
 export function merchantWebsiteHost(text: string): string | null {
@@ -33,6 +37,19 @@ export function merchantWebsiteHost(text: string): string | null {
 
 export function looksLikeOnlinePartner(caption: string, link: string): boolean {
   return merchantWebsiteHost(`${caption} ${link}`) !== null || extractHosts(`${caption} ${link}`).length > 0;
+}
+
+function normalizeFa(text: string): string {
+  return text.replace(/\u064a/g, "\u06cc").replace(/\u0643/g, "\u06a9").replace(/\u200c/g, " ");
+}
+
+/** Online partners are identified by a merchant website in the caption. No website means in-person. */
+export function isOnlinePartner(caption: string, link: string): boolean {
+  return merchantWebsiteHost(caption) !== null || hasUsablePartnerLink(link, caption);
+}
+
+export function hasInPersonMarker(caption: string): boolean {
+  return /حضوری/.test(normalizeFa(caption));
 }
 
 export function hasUsablePartnerLink(link: string, caption: string): boolean {

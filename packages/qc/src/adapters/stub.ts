@@ -1,4 +1,4 @@
-import { hasBannedBaleOrInstagramUrl } from "../links.ts";
+import { hasBannedBaleOrInstagramUrl, isOnlinePartner } from "../links.ts";
 import type { VisualCheckResult, VisualQcAdapter, VisualQcInput, VisualVerdict } from "../types.ts";
 
 export type StubMode = "fail_closed" | "pass";
@@ -27,6 +27,7 @@ export function createStubAdapter(mode: StubMode = "fail_closed"): VisualQcAdapt
           printedLinks: hasBannedBaleOrInstagramUrl(`${input.caption}\n${input.link}`)
             ? "fail"
             : "pass",
+          printedMerchantSite: isOnlinePartner(input.caption, input.link) ? "pass" : "fail",
         };
       }
       const banned = hasBannedBaleOrInstagramUrl(`${input.caption}\n${input.link}`);
@@ -35,6 +36,7 @@ export function createStubAdapter(mode: StubMode = "fail_closed"): VisualQcAdapt
         merchantLogo: closed(false),
         contrast: closed(false),
         printedLinks: closed(banned),
+        printedMerchantSite: "uncertain",
       };
     },
   };

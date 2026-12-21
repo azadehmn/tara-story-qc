@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>میز کنترل کیفیت استوری تارا</title>
+    <title>مدیریت و تأیید استوری‌ها</title>
     <link rel="icon" href="/tara-logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" />
@@ -12,39 +12,90 @@
     <header>
       <div class="shell mast">
         <div class="brand">
-          <img src="/tara-logo.png" width="37" height="40" alt="" />
-          <span>میز کنترل کیفیت استوری تارا</span>
+          <img src="/tara-logo.png" width="37" height="40" alt="تارا" />
         </div>
         <div class="mast-actions">
-          <span id="clock" class="sub"></span>
+          <div class="avatar-wrap">
+            <button id="avatarToggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="rulesMenu" aria-label="منوی حساب">
+              <img src="/avatar.svg" width="40" height="40" alt="" />
+            </button>
+            <div class="rules-menu" id="rulesMenu" hidden role="menu">
+              <p class="menu-when" id="clock" dir="ltr"></p>
+              <button type="button" role="menuitem" id="showRules">قواعد پذیرنده · شمارش موارد ناموفق در آرشیو</button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
     <main class="shell">
       <div class="page-head">
         <div>
-          <h1>مرور و تأیید استوری‌ها</h1>
+          <h1>مدیریت و تأیید استوری‌ها</h1>
           <p class="sub" id="summary">صف مرکز تماس · بدون ورود</p>
         </div>
       </div>
       <div class="stats" id="stats"></div>
       <div class="workspace">
-        <nav class="tabs" id="tabs" aria-label="وضعیت پرونده"></nav>
+        <div class="tabbar">
+          <nav class="tabs" id="tabs" aria-label="وضعیت پرونده"></nav>
+        </div>
         <div class="toolbar">
           <div class="filters">
-            <label>روز <input id="day" type="date" /></label>
-            <input id="search" type="search" placeholder="جستجوی برند یا کپشن" />
+            <div class="date-field">
+              <button id="dayToggle" class="primary" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="dayPanel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+                <span id="dayLabel"></span>
+              </button>
+              <input id="day" type="hidden" />
+              <div id="dayPanel" class="day-panel" hidden></div>
+            </div>
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16.5 20 20.5"/></svg>
+              <input id="search" type="search" placeholder="جستجوی برند یا کپشن" />
+            </label>
+            <div class="filter-wrap">
+              <button id="filterToggle" type="button" hidden aria-expanded="false" aria-controls="filterPanel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+                فیلتر
+              </button>
+              <div class="filter-panel" id="filterPanel" hidden>
+                <label>وضعیت
+                  <select id="statusFilter">
+                    <option value="all">همه وضعیت‌ها</option>
+                    <option value="checking">در حال بررسی</option>
+                    <option value="ai_approved">تأیید هوش مصنوعی</option>
+                    <option value="ai_rejected">رد هوش مصنوعی</option>
+                    <option value="approved">تأیید توسط اپراتور</option>
+                    <option value="rejected">رد توسط اپراتور</option>
+                  </select>
+                </label>
+                <div class="filter-actions">
+                  <button id="clearFilters" type="button">بازنشانی</button>
+                  <button id="applyFilters" class="primary" type="button">اعمال</button>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="actions" id="bulk">
-            <button id="approve" class="primary" disabled>تأیید انتخاب‌ها</button>
-            <button id="reject" class="danger" disabled>رد انتخاب‌ها</button>
+            <button id="approve" class="primary" disabled>تأیید همه</button>
+            <button id="reject" class="danger" disabled>رد همه</button>
+          </div>
+          <div class="actions" id="listActions" hidden>
+            <button id="exportExcel" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M9 3v18"/></svg>
+              خروجی اکسل
+            </button>
+            <button id="downloadAll" class="primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+              دانلود همه عکس‌ها
+            </button>
           </div>
         </div>
         <p id="shown"></p>
         <div class="grid" id="grid"></div>
       </div>
     </main>
-    <dialog id="dialog"></dialog>
+    <dialog id="dialog" tabindex="-1"></dialog>
     <div id="notice"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

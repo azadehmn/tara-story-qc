@@ -1,3 +1,4 @@
+import { isOnlinePartner } from "./links.ts";
 import { MESSAGES } from "./reasons.ts";
 import {
   REASON_CODES,
@@ -38,13 +39,47 @@ function visualFinding(code: ReasonCode, verdict: VisualVerdict, label: string):
   };
 }
 
-export function runVisual(result: VisualCheckResult): QcFinding[] {
+function printedMerchantSiteFinding(
+  printed: VisualVerdict,
+  caption: string,
+  link: string,
+): QcFinding | null {
+  if (isOnlinePartner(caption, link)) {
+    return null;
+  }
+  if (printed === "uncertain") {
+    return {
+      code: REASON_CODES.printedPartnerLink,
+      message: `نامطمئن · بررسی دستی لازم است · ${MESSAGES.printed_partner_link}`,
+      severity: "uncertain",
+      source: "visual",
+    };
+  }
+  if (printed === "pass") {
+    return {
+      code: REASON_CODES.printedPartnerLink,
+      message: MESSAGES.printed_partner_link,
+      severity: "fail",
+      source: "visual",
+    };
+  }
+  return null;
+}
+
+export function runVisual(
+  result: VisualCheckResult,
+  context: { caption: string; link: string } = { caption: "", link: "" },
+): QcFinding[] {
   const findings: QcFinding[] = [];
   for (const rule of VISUAL_RULES) {
     const finding = visualFinding(rule.code, result[rule.key], rule.label);
     if (finding) {
       findings.push(finding);
     }
+  }
+  const printed = printedMerchantSiteFinding(result.printedMerchantSite, context.caption, context.link);
+  if (printed) {
+    findings.push(printed);
   }
   return findings;
 }
@@ -54,4 +89,5 @@ export const ALL_PASS_VISUAL: VisualCheckResult = {
   merchantLogo: "pass",
   contrast: "pass",
   printedLinks: "pass",
+  printedMerchantSite: "pass",
 };
